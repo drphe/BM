@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Plab_keygen — Tạo Key theo Mã Máy</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", Tahoma, sans-serif;
+    background: linear-gradient(135deg, #eef2f7 0%, #dfe7f0 100%);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+  .window {
+    width: 560px;
+    max-width: 100%;
+    background: #fff;
+    border-radius: 10px;
+    box-shadow: 0 12px 40px rgba(0,0,0,.18), 0 2px 6px rgba(0,0,0,.08);
+    overflow: hidden;
+    border: 1px solid #d0d7e2;
+  }
+  .titlebar {
+    background: linear-gradient(180deg, #f7f9fc, #e9eef5);
+    border-bottom: 1px solid #d0d7e2;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .titlebar .dot {
+    width: 12px; height: 12px; border-radius: 50%;
+    background: #4a90d9;
+    box-shadow: 0 0 0 3px rgba(74,144,217,.18);
+  }
+  .titlebar h1 {
+    font-size: 14px;
+    font-weight: 600;
+    color: #2b3440;
+    letter-spacing: .2px;
+  }
+  .body { padding: 22px 24px 24px; }
+  .row {
+    display: flex;
+    align-items: center;
+    margin-bottom: 14px;
+    gap: 12px;
+  }
+  .row label {
+    width: 160px;
+    flex-shrink: 0;
+    font-size: 13.5px;
+    color: #333;
+    font-weight: 500;
+  }
+  .row input[type=text], .row input[type=number] {
+    flex: 1;
+    height: 34px;
+    padding: 0 10px;
+    border: 1px solid #c3ccd8;
+    border-radius: 5px;
+    font-size: 13.5px;
+    font-family: inherit;
+    color: #1e1e1e;
+    background: #fff;
+    transition: border-color .15s, box-shadow .15s;
+    outline: none;
+  }
+  .row input:focus {
+    border-color: #4a90d9;
+    box-shadow: 0 0 0 3px rgba(74,144,217,.15);
+  }
+  .row input[type=number] { width: 130px; flex: 0 0 130px; }
+  .btn-row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 16px;
+    padding-left: 172px;
+  }
+  button {
+    height: 34px;
+    padding: 0 16px;
+    border: 1px solid #b8c2cf;
+    border-radius: 5px;
+    background: linear-gradient(180deg, #fbfcfd, #eef2f7);
+    color: #1e1e1e;
+    font-size: 13.5px;
+    font-family: inherit;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background .15s, border-color .15s, transform .05s;
+    white-space: nowrap;
+  }
+  button:hover { background: linear-gradient(180deg, #f1f6fb, #e2eaf3); border-color: #9fb0c4; }
+  button:active { transform: translateY(1px); }
+  button.primary {
+    background: linear-gradient(180deg, #5aa2e8, #3d82cc);
+    border-color: #2f6fb0;
+    color: #fff;
+    font-weight: 600;
+  }
+  button.primary:hover { background: linear-gradient(180deg, #4a94dd, #3273bb); }
+  button:disabled { opacity: .5; cursor: not-allowed; }
+  .output-label {
+    font-size: 13.5px;
+    color: #333;
+    font-weight: 500;
+    margin-bottom: 6px;
+  }
+  textarea {
+    width: 100%;
+    height: 110px;
+    padding: 10px;
+    border: 1px solid #c3ccd8;
+    border-radius: 5px;
+    background: #f8f9fb;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 12.5px;
+    color: #1e1e1e;
+    resize: vertical;
+    outline: none;
+    line-height: 1.45;
+    word-break: break-all;
+  }
+  textarea:focus { border-color: #4a90d9; box-shadow: 0 0 0 3px rgba(74,144,217,.15); }
+  .actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 14px;
+  }
+  .status {
+    margin-top: 10px;
+    font-size: 12.5px;
+    color: #2e7d32;
+    min-height: 18px;
+    font-weight: 500;
+  }
+  .status.error { color: #c62828; }
+  .footer {
+    margin-top: 16px;
+    padding-top: 12px;
+    border-top: 1px dashed #d7dee8;
+    font-size: 11.5px;
+    color: #7a8797;
+    line-height: 1.5;
+  }
+  @media (max-width: 520px) {
+    .row { flex-direction: column; align-items: stretch; gap: 5px; }
+    .row label { width: auto; }
+    .row input[type=number] { width: 100%; flex: 1; }
+    .btn-row { padding-left: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="window">
+  <div class="titlebar">
+    <span class="dot"></span>
+    <h1>Plab_keygen — Tạo Key theo Mã Máy</h1>
+  </div>
+  <div class="body">
+
+    <div class="row">
+      <label for="machineId">Mã máy (bắt buộc):</label>
+      <input type="text" id="machineId" placeholder="VD: PLAB-XXXX-XXXX-XXXX" autocomplete="off" spellcheck="false">
+    </div>
+
+    <div class="row">
+      <label for="noteName">Tên / ghi chú:</label>
+      <input type="text" id="noteName" placeholder="Tên khách hàng / ghi chú" autocomplete="off">
+    </div>
+
+    <div class="row">
+      <label for="days">Số ngày (0 = Vĩnh viễn):</label>
+      <input type="number" id="days" min="0" max="36500" value="365" step="1">
+    </div>
+
+    <div class="btn-row">
+      <button type="button" class="primary" id="btnGen">Tạo key</button>
+      <button type="button" id="btnExport">Xuất .txt</button>
+    </div>
+
+    <div class="output-label">Key kích hoạt:</div>
+    <textarea id="output" readonly placeholder="Key sẽ xuất hiện ở đây..."></textarea>
+
+    <div class="actions">
+      <button type="button" id="btnCopy">Copy Key</button>
+    </div>
+
+    <div class="status" id="status"></div>
+
+    <div class="footer">
+      Thuật toán: HMAC-SHA256 · Payload Base64Url · Định dạng <code>PLAB1-&lt;payload&gt;.&lt;sig&gt;</code><br>
+      Tương thích hoàn toàn với bản C# (cùng MasterSecret &amp; cùng cách ký).
+    </div>
+
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  // ====== HẰNG SỐ GIỐNG HỆT BẢN C# ======
+  const MASTER_SECRET = "BSPhe@vyhHQ2026";
+  const SIGN_CONTEXT  = "::PLAB_CONNECT_KEY_V1";
+
+  // ====== TIỆN ÍCH BASE64URL ======
+  function bytesToBase64Url(bytes) {
+    let bin = "";
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin).replace(/=+$/, "").replace(/\+/g, "-").replace(/\//g, "_");
+  }
+
+  function utf8Bytes(str) {
+    return new TextEncoder().encode(str);
+  }
+
+  // ====== SHA-256 (dùng WebCrypto) ======
+  async function sha256(bytes) {
+    const buf = await crypto.subtle.digest("SHA-256", bytes);
+    return new Uint8Array(buf);
+  }
+
+  // ====== HMAC-SHA256 (dùng WebCrypto) ======
+  async function hmacSha256(keyBytes, dataBytes) {
+    const key = await crypto.subtle.importKey(
+      "raw", keyBytes, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]
+    );
+    const sig = await crypto.subtle.sign("HMAC", key, dataBytes);
+    return new Uint8Array(sig);
+  }
+
+  // ====== TẠO KEY — MÔ PHỎNG CHÍNH XÁC Program.GenerateKey ======
+  async function generateKey(machineId, noteName, days) {
+    const cleanMachine = (machineId || "").trim().toUpperCase();
+    const cleanName = (noteName || "").trim().replace(/\|/g, " ");
+
+    // DateTime.UtcNow.Date -> yyyyMMdd (theo UTC, giống bản C#)
+    const now = new Date();
+    const issued =
+      now.getUTCFullYear().toString() +
+      String(now.getUTCMonth() + 1).padStart(2, "0") +
+      String(now.getUTCDate()).padStart(2, "0");
+
+    const safeDays = days < 0 ? 0 : days;
+
+    const payloadStr = cleanName + "|" + cleanMachine + "|" + issued + "|" + safeDays;
+    const payloadBytes = utf8Bytes(payloadStr);
+    const payloadB64 = bytesToBase64Url(payloadBytes);
+
+    // signingKey = SHA256(MasterSecret + "::PLAB_CONNECT_KEY_V1")
+    const signingKey = await sha256(utf8Bytes(MASTER_SECRET + SIGN_CONTEXT));
+
+    // sigFull = HMAC-SHA256(signingKey, payloadBytes); lấy 16 byte đầu
+    const sigFull = await hmacSha256(signingKey, payloadBytes);
+    const sigShort = sigFull.slice(0, 16);
+    const sigB64 = bytesToBase64Url(sigShort);
+
+    return "PLAB1-" + payloadB64 + "." + sigB64;
+  }
+
+  // ====== DOM ======
+  const $ = (id) => document.getElementById(id);
+  const txtMachine = $("machineId");
+  const txtName    = $("noteName");
+  const numDays    = $("days");
+  const txtOutput  = $("output");
+  const btnGen     = $("btnGen");
+  const btnExport  = $("btnExport");
+  const btnCopy    = $("btnCopy");
+  const statusEl   = $("status");
+
+  function setStatus(msg, isError) {
+    statusEl.textContent = msg || "";
+    statusEl.className = "status" + (isError ? " error" : "");
+  }
+
+  // ====== SỰ KIỆN: TẠO KEY ======
+  async function onGenerate() {
+    setStatus("");
+    const mid = (txtMachine.value || "").trim().toUpperCase();
+    if (!mid || mid === "*") {
+      setStatus("Vui lòng nhập Mã máy cụ thể (ví dụ: PLAB-XXXX-XXXX-XXXX).", true);
+      txtMachine.focus();
+      return;
+    }
+
+    let daysVal = parseInt(numDays.value, 10);
+    if (isNaN(daysVal)) daysVal = 0;
+    if (daysVal < 0) daysVal = 0;
+    if (daysVal > 36500) daysVal = 36500;
+
+    btnGen.disabled = true;
+    try {
+      const key = await generateKey(mid, txtName.value, daysVal);
+      txtOutput.value = key;
+    } catch (err) {
+      setStatus("Lỗi tạo key: " + err.message, true);
+    } finally {
+      btnGen.disabled = false;
+    }
+  }
+
+  // ====== SỰ KIỆN: XUẤT .TXT ======
+  async function onExport() {
+    if (!txtOutput.value.trim()) {
+      await onGenerate();
+    }
+    if (!txtOutput.value.trim()) return;
+
+    const mid = txtMachine.value.trim().toUpperCase();
+    const daysVal = parseInt(numDays.value, 10) || 0;
+
+    const safeMid = mid.replace(/[\\/:*?"<>|]/g, "_");
+    const fileName = "PlabKey_" + safeMid + "_" + daysVal + "ngay.txt";
+
+    const now = new Date();
+    const dd = String(now.getDate()).padStart(2, "0");
+    const mm = String(now.getMonth() + 1).padStart(2, "0");
+    const yyyy = now.getFullYear();
+
+    const content =
+      "MaMay=" + mid + "\r\n" +
+      "TenDangKy=" + txtName.value.trim() + "\r\n" +
+      "SoNgay=" + daysVal + "\r\n" +
+      "NgayCap=" + dd + "/" + mm + "/" + yyyy + "\r\n" +
+      "Key=" + txtOutput.value.trim() + "\r\n";
+
+    const blob = new Blob(["\uFEFF" + content], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+    setStatus("Đã xuất file Key .txt: " + fileName);
+  }
+
+  // ====== SỰ KIỆN: COPY KEY ======
+  async function onCopy() {
+    const key = txtOutput.value.trim();
+    if (!key) { setStatus("Chưa có Key để copy.", true); return; }
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(key);
+      } else {
+        txtOutput.select();
+        document.execCommand("copy");
+        window.getSelection().removeAllRanges();
+      }
+      setStatus("Đã copy Key!");
+    } catch (e) {
+      setStatus("Không thể copy tự động. Hãy chọn và copy thủ công.", true);
+    }
+  }
+
+  // ====== GẮN SỰ KIỆN ======
+  btnGen.addEventListener("click", onGenerate);
+  btnExport.addEventListener("click", onExport);
+  btnCopy.addEventListener("click", onCopy);
+
+  // Enter trong ô nhập -> tạo key
+  [txtMachine, txtName, numDays].forEach(el => {
+    el.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") { e.preventDefault(); onGenerate(); }
+    });
+  });
+
+  // Kiểm tra môi trường WebCrypto
+  if (!window.crypto || !window.crypto.subtle) {
+    setStatus("Trình duyệt không hỗ trợ WebCrypto. Hãy dùng Chrome/Edge/Firefox bản mới hoặc mở qua https/localhost.", true);
+    btnGen.disabled = true;
+  }
+
+  txtMachine.focus();
+})();
+</script>
+</body>
+</html>
