@@ -57,7 +57,7 @@
     color: #333;
     font-weight: 500;
   }
-  .row input[type=text], .row input[type=number] {
+  .row input[type=text], .row input[type=number], .row select {
     flex: 1;
     height: 34px;
     padding: 0 10px;
@@ -70,7 +70,7 @@
     transition: border-color .15s, box-shadow .15s;
     outline: none;
   }
-  .row input:focus {
+  .row input:focus, .row select:focus {
     border-color: #4a90d9;
     box-shadow: 0 0 0 3px rgba(74,144,217,.15);
   }
@@ -179,6 +179,16 @@
       <input type="number" id="days" min="0" max="36500" value="365" step="1">
     </div>
 
+
+    <div class="row">
+      <label for="scope">Cấp Key cho:</label>
+      <select id="scope">
+        <option value="ALL">Tất cả (PlabConnect &amp; PlabServer)</option>
+        <option value="CONNECT">Chỉ PlabConnect</option>
+        <option value="SERVER">Chỉ PlabServer</option>
+      </select>
+    </div>
+
     <div class="btn-row">
       <button type="button" class="primary" id="btnGen">Tạo key</button>
       <button type="button" id="btnExport">Xuất .txt</button>
@@ -194,8 +204,8 @@
     <div class="status" id="status"></div>
 
     <div class="footer">
-      Thuật toán: HMAC-SHA256 · Payload Base64Url · Định dạng <code>PLAB1-&lt;payload&gt;.&lt;sig&gt;</code><br>
-      Tương thích hoàn toàn với bản C# (cùng MasterSecret &amp; cùng cách ký).
+      Thuật toán: HMAC-SHA256 · Payload Base64Url · <code>name|machine|yyyyMMdd|days|scope</code><br>
+      Scope: <code>ALL</code> (Tất cả), <code>CONNECT</code> (PlabConnect), <code>SERVER</code> (PlabServer). Tương thích ngược với Key cũ 4 trường.
     </div>
 
   </div>
@@ -236,9 +246,12 @@
   }
 
   // ====== TẠO KEY — MÔ PHỎNG CHÍNH XÁC Program.GenerateKey ======
-  async function generateKey(machineId, noteName, days) {
+  async function generateKey(machineId, noteName, days, scope) {
     const cleanMachine = (machineId || "").trim().toUpperCase();
     const cleanName = (noteName || "").trim().replace(/\|/g, " ");
+    const cleanScope = ["ALL", "CONNECT", "SERVER"].includes((scope || "").toUpperCase())
+      ? scope.toUpperCase()
+      : "ALL";
 
     // DateTime.UtcNow.Date -> yyyyMMdd (theo UTC, giống bản C#)
     const now = new Date();
@@ -249,7 +262,7 @@
 
     const safeDays = days < 0 ? 0 : days;
 
-    const payloadStr = cleanName + "|" + cleanMachine + "|" + issued + "|" + safeDays;
+    const payloadStr = cleanName + "|" + cleanMachine + "|" + issued + "|" + safeDays + "|" + cleanScope;
     const payloadBytes = utf8Bytes(payloadStr);
     const payloadB64 = bytesToBase64Url(payloadBytes);
 
@@ -269,6 +282,7 @@
   const txtMachine = $("machineId");
   const txtName    = $("noteName");
   const numDays    = $("days");
+  const selScope   = $("scope");
   const txtOutput  = $("output");
   const btnGen     = $("btnGen");
   const btnExport  = $("btnExport");
@@ -297,7 +311,9 @@
 
     btnGen.disabled = true;
     try {
-      const key = await generateKey(mid, txtName.value, daysVal);
+      const scopeVal = (selScope.value || "ALL").toUpperCase();
+      const key = await generateKey(mid, txtName.value, daysVal, scopeVal);
+      setStatus("Đã tạo Key cho: " + selScope.options[selScope.selectedIndex].text);
       txtOutput.value = key;
     } catch (err) {
       setStatus("Lỗi tạo key: " + err.message, true);
@@ -317,7 +333,8 @@
     const daysVal = parseInt(numDays.value, 10) || 0;
 
     const safeMid = mid.replace(/[\\/:*?"<>|]/g, "_");
-    const fileName = "PlabKey_" + safeMid + "_" + daysVal + "ngay.txt";
+    const scopeVal = (selScope.value || "ALL").toUpperCase();
+    const fileName = "PlabKey_" + scopeVal + "_" + safeMid + "_" + daysVal + "ngay.txt";
 
     const now = new Date();
     const dd = String(now.getDate()).padStart(2, "0");
@@ -326,6 +343,7 @@
 
     const content =
       "MaMay=" + mid + "\r\n" +
+      "PhamVi=" + scopeVal + "\r\n" +
       "TenDangKy=" + txtName.value.trim() + "\r\n" +
       "SoNgay=" + daysVal + "\r\n" +
       "NgayCap=" + dd + "/" + mm + "/" + yyyy + "\r\n" +
